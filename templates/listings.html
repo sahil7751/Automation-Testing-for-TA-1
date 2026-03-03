@@ -1,0 +1,73 @@
+{% extends 'layout.html' %}
+{% block title %}Browse Listings – ClothesRent{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">Browse Clothes</h3>
+
+<!-- Filters -->
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4">
+    <input class="form-control" name="q" placeholder="Search..." value="{{ q }}">
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="category">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if cat_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="size">
+      <option value="">All Sizes</option>
+      {% for s in ['XS','S','M','L','XL','XXL','One size'] %}
+      <option {% if size_f == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="available">
+      <option value="">All</option>
+      <option value="1" {% if avail_f == '1' %}selected{% endif %}>Available only</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-dark flex-grow-1">Filter</button>
+    <a href="/listings" class="btn btn-outline-secondary">Clear</a>
+  </div>
+</form>
+
+<!-- Results -->
+<div class="row g-4">
+  {% for item in listings %}
+  <div class="col-md-3">
+    <div class="card h-100 shadow-sm item-card">
+      {% if item.image_url %}
+      <img src="{{ item.image_url }}" class="card-img-top item-img" alt="{{ item.title }}">
+      {% else %}
+      <div class="card-img-top item-img-placeholder d-flex align-items-center justify-content-center bg-light">
+        <span class="fs-1">👗</span>
+      </div>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <h6 class="card-title fw-bold">{{ item.title }}</h6>
+        <div class="text-muted small mb-1">
+          {% if item.category %}<span class="badge bg-secondary me-1">{{ item.category.name }}</span>{% endif %}
+          {% if item.size %}Size: {{ item.size }}{% endif %}
+        </div>
+        <div class="fw-bold text-success mb-2">${{ '%.2f'|format(item.price_per_day) }}/day</div>
+        <div class="mb-2">
+          {% if item.available %}<span class="badge bg-success">Available</span>
+          {% else %}<span class="badge bg-secondary">Rented Out</span>{% endif %}
+        </div>
+        <a href="/listings/{{ item.id }}" class="btn btn-sm btn-dark mt-auto">View Details</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="alert alert-secondary">No items found. <a href="/listings">Clear filters</a></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'layout.html' %}
+{% block title %}{{ item.title }} – ClothesRent{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    {% if item.image_url %}
+    <img src="{{ item.image_url }}" class="img-fluid rounded-3 shadow" alt="{{ item.title }}">
+    {% else %}
+    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="height:320px;font-size:6rem;">👗</div>
+    {% endif %}
+  </div>
+  <div class="col-md-7">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/listings">Browse</a></li>
+        <li class="breadcrumb-item active">{{ item.title }}</li>
+      </ol>
+    </nav>
+    {% if item.category %}<span class="badge bg-primary mb-2">{{ item.category.name }}</span>{% endif %}
+    <h2 class="fw-bold">{{ item.title }}</h2>
+    <p class="text-muted">{{ item.description }}</p>
+    <div class="mb-2"><strong>Size:</strong> {{ item.size or 'Unspecified' }}</div>
+    <div class="mb-2"><strong>Owner:</strong> {{ item.owner.name if item.owner else 'N/A' }}</div>
+    <div class="mb-3">
+      <span class="fs-4 fw-bold text-success">${{ '%.2f'|format(item.price_per_day) }}</span>
+      <span class="text-muted">/day</span>
+    </div>
+
+    {% if item.available %}
+    <span class="badge bg-success fs-6 mb-3">Available for Rent</span>
+
+    {% if current_user() %}
+    <!-- Add to Cart -->
+    <div class="card border-0 bg-light p-3 rounded-3 mt-2">
+      <h6 class="fw-bold mb-3"><i class="bi bi-calendar3 me-1"></i>Select Rental Dates</h6>
+      <form action="/cart/add/{{ item.id }}" method="post">
+        <div class="row g-2 mb-3">
+          <div class="col">
+            <label class="form-label small">Pick-up Date</label>
+            <input class="form-control" type="date" name="from_date" min="{{ today }}" required>
+          </div>
+          <div class="col">
+            <label class="form-label small">Return Date</label>
+            <input class="form-control" type="date" name="to_date" min="{{ today }}" required>
+          </div>
+        </div>
+        <div id="price-preview" class="text-muted small mb-2"></div>
+        <button class="btn btn-warning fw-bold w-100"><i class="bi bi-cart-plus me-1"></i>Add to Cart</button>
+      </form>
+    </div>
+    {% else %}
+    <a href="/login?next=/listings/{{ item.id }}" class="btn btn-warning btn-lg fw-bold">Log in to Rent</a>
+    {% endif %}
+
+    {% else %}
+    <span class="badge bg-secondary fs-6 mb-3">Currently Rented Out</span>
+    <p class="text-muted">This item is not available right now. Check back later.</p>
+    {% endif %}
+
+    {% if current_user() and item.owner_id == current_user().id %}
+    <div class="mt-4 d-flex gap-2">
+      <a href="/listings/{{ item.id }}/edit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+      <form method="post" action="/listings/{{ item.id }}/delete"
+            onsubmit="return confirm('Delete this listing?')">
+        <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  const inputs = document.querySelectorAll('input[type=date]');
+  const preview = document.getElementById('price-preview');
+  const ppd = {{ item.price_per_day }};
+  function updatePreview() {
+    const from = inputs[0] && inputs[0].value, to = inputs[1] && inputs[1].value;
+    if (from && to && to > from) {
+      const days = Math.max(Math.round((new Date(to) - new Date(from)) / 86400000), 1);
+      preview.textContent = `${days} day${days>1?'s':''} × $${ppd.toFixed(2)} = $${(days*ppd).toFixed(2)} total`;
+    } else {
+      preview.textContent = '';
+    }
+  }
+  inputs.forEach(i => i.addEventListener('change', updatePreview));
+</script>
+{% endblock %}

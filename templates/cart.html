@@ -1,0 +1,76 @@
+{% extends 'layout.html' %}
+{% block title %}Cart – ClothesRent{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-cart3 me-2"></i>Your Cart</h3>
+
+{% if items %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% for ci in items %}
+    <div class="card mb-3 shadow-sm">
+      <div class="row g-0">
+        <div class="col-3">
+          {% if ci.listing.image_url %}
+          <img src="{{ ci.listing.image_url }}" class="img-fluid rounded-start h-100 object-fit-cover" alt="{{ ci.listing.title }}" style="max-height:140px;">
+          {% else %}
+          <div class="h-100 bg-light d-flex align-items-center justify-content-center rounded-start" style="min-height:100px;font-size:3rem;">👗</div>
+          {% endif %}
+        </div>
+        <div class="col-9">
+          <div class="card-body d-flex flex-column h-100">
+            <div class="d-flex justify-content-between">
+              <h6 class="card-title fw-bold mb-1">{{ ci.listing.title }}</h6>
+              <form method="post" action="/cart/remove/{{ ci.id }}">
+                <button class="btn btn-sm btn-close" title="Remove"></button>
+              </form>
+            </div>
+            <div class="text-muted small mb-1">Size: {{ ci.listing.size or 'N/A' }}</div>
+            <div class="text-muted small">
+              <i class="bi bi-calendar-check me-1"></i>{{ ci.from_date.strftime('%b %d') }} →
+              {{ ci.to_date.strftime('%b %d, %Y') }} ({{ ci.days }} day{{ 's' if ci.days > 1 }})
+            </div>
+            <div class="mt-auto d-flex justify-content-between align-items-center">
+              <span class="small text-muted">${{ '%.2f'|format(ci.listing.price_per_day) }}/day</span>
+              <span class="fw-bold text-success">${{ '%.2f'|format(ci.subtotal) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Order Summary -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm p-4">
+      <h5 class="fw-bold mb-3">Order Summary</h5>
+      {% for ci in items %}
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-truncate me-2">{{ ci.listing.title }}</span>
+        <span>${{ '%.2f'|format(ci.subtotal) }}</span>
+      </div>
+      {% endfor %}
+      <hr>
+      <div class="d-flex justify-content-between fw-bold fs-5">
+        <span>Total</span>
+        <span class="text-success">${{ '%.2f'|format(total) }}</span>
+      </div>
+      <form method="post" action="/cart/checkout" class="mt-3">
+        <button class="btn btn-warning fw-bold w-100 btn-lg">
+          <i class="bi bi-bag-check me-1"></i>Place Order
+        </button>
+      </form>
+      <a href="/listings" class="btn btn-outline-secondary w-100 mt-2">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="text-center py-5">
+  <div style="font-size:5rem;">🛒</div>
+  <h5 class="mt-3">Your cart is empty</h5>
+  <a href="/listings" class="btn btn-warning mt-2">Browse Listings</a>
+</div>
+{% endif %}
+{% endblock %}

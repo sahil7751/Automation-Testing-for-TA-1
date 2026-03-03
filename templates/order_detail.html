@@ -1,0 +1,73 @@
+{% extends 'layout.html' %}
+{% block title %}Order #{{ order.id }} – ClothesRent{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">Order #{{ order.id }}</h3>
+  <a href="/orders" class="btn btn-sm btn-outline-secondary">&larr; All Orders</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Items Rented</div>
+      <ul class="list-group list-group-flush">
+        {% for oi in order.items %}
+        <li class="list-group-item">
+          <div class="row align-items-center">
+            <div class="col-2">
+              {% if oi.listing.image_url %}
+              <img src="{{ oi.listing.image_url }}" class="img-fluid rounded" alt="{{ oi.listing.title }}" style="height:60px;object-fit:cover;">
+              {% else %}
+              <div class="text-center" style="font-size:2rem;">👗</div>
+              {% endif %}
+            </div>
+            <div class="col-7">
+              <div class="fw-semibold">{{ oi.listing.title }}</div>
+              <div class="text-muted small">Size: {{ oi.listing.size or 'N/A' }}</div>
+              <div class="text-muted small">
+                {{ oi.from_date.strftime('%b %d') }} → {{ oi.to_date.strftime('%b %d, %Y') }}
+                ({{ oi.days }} day{{ 's' if oi.days > 1 }})
+              </div>
+            </div>
+            <div class="col-3 text-end">
+              <div class="fw-bold text-success">${{ '%.2f'|format(oi.total) }}</div>
+              <div class="small text-muted">${{ '%.2f'|format(oi.price_per_day) }}/day</div>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm p-4">
+      <h6 class="fw-bold mb-3">Order Info</h6>
+      <div class="mb-2 small"><strong>Date:</strong> {{ order.created_at.strftime('%B %d, %Y %H:%M') }}</div>
+      <div class="mb-3 small"><strong>Status:</strong>
+        {% if order.status == 'Confirmed' %}<span class="badge bg-primary">Confirmed</span>
+        {% elif order.status == 'Rented' %}<span class="badge bg-warning text-dark">Rented</span>
+        {% elif order.status == 'Returned' %}<span class="badge bg-success">Returned</span>
+        {% elif order.status == 'Cancelled' %}<span class="badge bg-secondary">Cancelled</span>
+        {% endif %}
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+        <span>Total</span>
+        <span class="text-success">${{ '%.2f'|format(order.total) }}</span>
+      </div>
+
+      {% if order.status == 'Confirmed' %}
+      <form method="post" action="/orders/{{ order.id }}/return" class="mb-2">
+        <button class="btn btn-success w-100">Mark as Returned</button>
+      </form>
+      <form method="post" action="/orders/{{ order.id }}/cancel"
+            onsubmit="return confirm('Cancel this order?')">
+        <button class="btn btn-outline-danger w-100">Cancel Order</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

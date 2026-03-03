@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+{% block title %}Login – ClothesRent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm p-4">
+      <h4 class="fw-bold text-center mb-4"><i class="bi bi-person-circle me-2"></i>Login</h4>
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" name="email" placeholder="you@example.com" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <input class="form-control" type="password" name="password" required>
+        </div>
+        <button class="btn btn-dark w-100 fw-bold">Login</button>
+      </form>
+      <hr>
+      <p class="text-center mb-0">Don't have an account? <a href="/register">Register here</a></p>
+    </div>
+    <p class="text-muted text-center mt-3 small">Demo account: <strong>demo@demo.com</strong> / <strong>demo1234</strong>
+      &nbsp;(<a href="/seed">load sample data first</a>)</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+/* ── Base ─────────────────────────────────────────────── */
+body { background: #f8f9fa; padding-bottom: 60px; }
+
+/* ── Hero ──────────────────────────────────────────────── */
+.hero-banner {
+  min-height: 320px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: 1rem;
+}
+
+/* ── Category cards ─────────────────────────────────────── */
+.cat-card {
+  transition: transform .15s, box-shadow .15s;
+  background: #fff;
+  border-radius: .75rem;
+}
+.cat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+
+/* ── Item cards ─────────────────────────────────────────── */
+.item-card { border: none; border-radius: .75rem; transition: transform .15s, box-shadow .15s; }
+.item-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.13); }
+.item-img { height: 210px; object-fit: cover; border-radius: .75rem .75rem 0 0; }
+.item-img-placeholder { height: 210px; border-radius: .75rem .75rem 0 0; }
+
+/* ── Navbar ─────────────────────────────────────────────── */
+.navbar { backdrop-filter: saturate(180%) blur(8px); }
+
+/* ── Cart badge ─────────────────────────────────────────── */
+.navbar .badge { font-size: .6rem; }
+

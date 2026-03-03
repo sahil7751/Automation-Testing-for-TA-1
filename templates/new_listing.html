@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+{% block title %}New Listing – ClothesRent{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h3 class="fw-bold mb-4"><i class="bi bi-plus-circle me-2"></i>Create a New Listing</h3>
+    <div class="card shadow-sm p-4">
+      <form method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Title *</label>
+          <input class="form-control" name="title" placeholder="e.g. Black Evening Gown" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea class="form-control" name="description" rows="3" placeholder="Describe condition, style, occasions it suits..."></textarea>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Size</label>
+            <select class="form-select" name="size">
+              <option value="">Unspecified</option>
+              {% for s in ['XS','S','M','L','XL','XXL','One size'] %}
+              <option>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Category</label>
+            <select class="form-select" name="category_id">
+              <option value="">None</option>
+              {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Price/day (USD) *</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input class="form-control" name="price" type="number" step="0.01" min="0.5" placeholder="0.00" required>
+            </div>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Image URL</label>
+          <input class="form-control" name="image_url" placeholder="https://...">
+          <div class="form-text">Paste a direct link to a photo (e.g. from Unsplash).</div>
+        </div>
+        <button class="btn btn-warning fw-bold w-100"><i class="bi bi-cloud-upload me-1"></i>Publish Listing</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
